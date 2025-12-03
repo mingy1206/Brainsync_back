@@ -1,9 +1,14 @@
 package com.brainsync.domain.chatting.entity;
+
 import com.brainsync.domain.chatting.enums.ChatRoomStateType;
 import com.brainsync.domain.chatting.enums.TimeLimitType;
-import lombok.*;
-import lombok.ToString;
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 @Getter
 @Setter
 @ToString
