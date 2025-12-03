@@ -29,7 +29,7 @@ Thumbs.db
 
 ### SECURITY (설정 파일 무시) ###
 # 보안 키가 들어있는 파일은 절대 올리지 않습니다.
-application-secret.yml
+application-secret.properties
 secrets.properties
 *.env
 
