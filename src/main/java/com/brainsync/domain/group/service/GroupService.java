@@ -1,0 +1,35 @@
+package com.brainsync.domain.group.service;
+
+import com.brainsync.domain.chatting.entity.ChatRoom;
+import com.brainsync.domain.chatting.mapper.ChatRoomMapper;
+import com.brainsync.domain.group.dto.ChatRoomDto;
+import com.brainsync.domain.group.entity.ChatRoomUser;
+import com.brainsync.domain.group.mapper.ChatRoomUserMapper;
+import java.util.Comparator;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class GroupService {
+
+    private final ChatRoomUserMapper chatRoomUserMapper;
+    private final ChatRoomMapper chatRoomMapper;
+
+    public List<ChatRoomDto> getGroupList(Long userId) {
+        List<Long> chatRoomIds = chatRoomUserMapper.findByUserId(userId).stream()
+                .map(ChatRoomUser::getChattingRoomsId)
+                .toList();
+        List<ChatRoom> chatRooms = chatRoomMapper.findAllByIds(chatRoomIds);
+        return chatRooms.stream()
+                .map(ChatRoomDto::of)
+                .sorted(Comparator.comparing(
+                        ChatRoomDto::getStartChattingTime))
+                .collect(Collectors.toList());
+    }
+}
