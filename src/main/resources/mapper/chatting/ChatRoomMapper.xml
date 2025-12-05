@@ -11,7 +11,6 @@
         <result property="name" column="name"/>
         <result property="startChattingTime" column="start_chatting_time"/>
         <result property="timeLimit" column="time_limit"/>
-        <result property="state" column="state"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
@@ -23,7 +22,6 @@
                name as name,
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
-               state,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -37,7 +35,6 @@
                name as name,
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
-               state,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -51,7 +48,6 @@
                name as name,
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
-               state,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -61,8 +57,8 @@
     <!-- 채팅방 생성 -->
     <insert id="insert" parameterType="com.brainsync.domain.chatting.entity.ChatRoom"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO chatting_rooms (entry_code, name, start_chatting_time, time_limit, state, created_at, updated_at)
-        VALUES (#{entryCode}, #{name}, #{startChattingTime}, #{timeLimit}, #{state}, NOW(), NOW())
+        INSERT INTO chatting_rooms (entry_code, name, start_chatting_time, time_limit, created_at, updated_at)
+        VALUES (#{entryCode}, #{name}, #{startChattingTime}, #{timeLimit}, NOW(), NOW())
     </insert>
 
     <!-- 채팅방 정보 수정 -->
@@ -72,7 +68,6 @@
             name = #{name},
             start_chatting_time = #{startChattingTime},
             time_limit = #{timeLimit},
-            state = #{state},
             updated_at = NOW()
         WHERE id = #{id}
     </update>
@@ -85,7 +80,7 @@
 
     <!-- ID 리스트로 채팅방 여러 개 조회 -->
     <select id="findAllByIds" resultMap="chatRoomResultMap">
-        SELECT id, entry_code, name, start_chatting_time, time_limit, state, created_at, updated_at
+        SELECT id, entry_code, name, start_chatting_time, time_limit, created_at, updated_at
         FROM chatting_rooms
         WHERE id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">

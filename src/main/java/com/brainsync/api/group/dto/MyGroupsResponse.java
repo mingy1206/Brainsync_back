@@ -8,9 +8,11 @@ public record MyGroupsResponse(
         Long id,
         String name,
         LocalDateTime startChattingTime,
-        ChatRoomStateType stateType) {
+        LocalDateTime endChattingTime,
+        ChatRoomStateType stateType
+) {
     public static MyGroupsResponse of(ChatRoomDto chatRoomDto) {
         return new MyGroupsResponse(chatRoomDto.getRoomId(), chatRoomDto.getRoomName(),
-                chatRoomDto.getStartChattingTime(), chatRoomDto.getState());
+                chatRoomDto.getStartChattingTime(), chatRoomDto.getEndChattingTime(), chatRoomDto.getState());
     }
 }
