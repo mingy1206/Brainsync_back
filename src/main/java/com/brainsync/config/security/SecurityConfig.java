@@ -16,10 +16,14 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)  // CSRF 비활성화
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
                         .anyRequest().permitAll()  // 모든 요청 허용 //TODO: 실제 로그인 완료 후 변경해야 함.
                 );
 
         return http.build();
     }
 }
-
