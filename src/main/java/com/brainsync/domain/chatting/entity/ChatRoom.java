@@ -18,6 +18,7 @@ import lombok.ToString;
 public class ChatRoom {
     private Long id;
     private String entryCode;
+    private String name;
     private LocalDateTime startChattingTime;
     private TimeLimitType timeLimit; // ENUM
     private ChatRoomStateType state; // ENUM
