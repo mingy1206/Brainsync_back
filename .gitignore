@@ -7,11 +7,16 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
-### Gradle ###
+### Eclipse ###
+.settings/
+.metadata/
+.classpath
+.factorypath
+.project
+
+### Gradle & Maven ###
 .gradle
-.settings
-.metadata
-.mvn
+.mvn/
 target/**
 build/
 !gradle/wrapper/gradle-wrapper.jar
