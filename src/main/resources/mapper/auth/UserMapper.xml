@@ -10,8 +10,6 @@
         <result property="name" column="name"/>
         <result property="email" column="email"/>
         <result property="password" column="password"/>
-        <result property="profileImage" column="profile_image"/>
-        <result property="birthDate" column="birth_date"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
@@ -19,20 +17,20 @@
     <!-- 회원가입 -->
     <insert id="insertUser" parameterType="com.brainsync.domain.auth.entity.User"
             useGeneratedKeys="true" keyProperty="id">	
-        INSERT INTO users (name, email, password, profile_image, birth_date, created_at, updated_at)
-        VALUES (#{name}, #{email}, #{password}, #{profileImage}, #{birthDate}, NOW(), NOW())
+        INSERT INTO users (name, email, password, created_at, updated_at)
+        VALUES (#{name}, #{email}, #{password}, NOW(), NOW())
     </insert>
 
     <!-- 로그인 -->
     <select id="login" resultMap="userResultMap">
-        SELECT id, name, email, password, profile_image, birth_date, created_at, updated_at
+        SELECT id, name, email, password, created_at, updated_at
         FROM users
         WHERE email = #{email}
           AND password = #{password}
     </select>
     
     <select id="findById" resultMap="userResultMap">
-    SELECT id, name, email, password, profile_image, birth_date, created_at, updated_at
+    SELECT id, name, email, password, created_at, updated_at
     FROM users
     WHERE id = #{id}
 	</select>
