@@ -16,7 +16,6 @@ out/
 
 ### Gradle & Maven ###
 .gradle
-.mvn/
 target/**
 build/
 !gradle/wrapper/gradle-wrapper.jar
