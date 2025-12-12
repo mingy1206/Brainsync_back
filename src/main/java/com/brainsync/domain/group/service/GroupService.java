@@ -1,10 +1,12 @@
 package com.brainsync.domain.group.service;
 
 import com.brainsync.domain.chatting.entity.ChatRoom;
+import com.brainsync.domain.chatting.enums.TimeLimitType;
 import com.brainsync.domain.chatting.mapper.ChatRoomMapper;
 import com.brainsync.domain.group.dto.ChatRoomDto;
 import com.brainsync.domain.group.entity.ChatRoomUser;
 import com.brainsync.domain.group.mapper.ChatRoomUserMapper;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class GroupService {
 
     private final ChatRoomUserMapper chatRoomUserMapper;
     private final ChatRoomMapper chatRoomMapper;
+    private final InviteTokenGenerator inviteTokenGenerator;
 
     public List<ChatRoomDto> getGroupList(Long userId) {
         List<Long> chatRoomIds = chatRoomUserMapper.findByUserId(userId).stream()
@@ -31,5 +34,29 @@ public class GroupService {
                 .sorted(Comparator.comparing(
                         ChatRoomDto::getStartChattingTime))
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public ChatRoomDto createChatRoom(String name, LocalDateTime startChattingTime,
+                                      TimeLimitType timeLimit, Long userId) {
+        String entryCode = inviteTokenGenerator.generateUniqueEntryCode();
+
+        ChatRoom chatRoom = ChatRoom.builder()
+                .entryCode(entryCode)
+                .name(name)
+                .startChattingTime(startChattingTime)
+                .timeLimit(timeLimit)
+                .build();
+
+        chatRoomMapper.insert(chatRoom);
+
+        ChatRoomUser chatRoomUser = ChatRoomUser.builder()
+                .usersId(userId)
+                .chattingRoomsId(chatRoom.getId())
+                .build();
+
+        chatRoomUserMapper.insert(chatRoomUser);
+
+        return ChatRoomDto.of(chatRoom);
     }
 }
