@@ -1,6 +1,6 @@
 package com.brainsync.api.group.controller;
 
-
+import com.brainsync.api.group.dto.ChatRoomDetailResponse;
 import com.brainsync.api.group.dto.CreateChatRoomRequest;
 import com.brainsync.api.group.dto.CreateChatRoomResponse;
 import com.brainsync.api.group.dto.MyGroupsResponse;
@@ -44,5 +44,15 @@ public class GroupController {
                 request.userId()
         );
         return ApiResponse.ok(CreateChatRoomResponse.of(response));
+    }
+
+    @Operation(
+            summary = "채팅방 상세 정보 조회",
+            description = "채팅방 ID로 상세 정보를 조회합니다. 채팅방이 시작되지 않았다면 예외가 발생합니다."
+    )
+    @GetMapping("/room/{chatRoomId}")
+    public ApiResponse<ChatRoomDetailResponse> getChatRoomDetail(@PathVariable Long chatRoomId) {
+        ChatRoomDto chatRoomDto = groupService.getChatRoomDetail(chatRoomId);
+        return ApiResponse.ok(ChatRoomDetailResponse.of(chatRoomDto));
     }
 }

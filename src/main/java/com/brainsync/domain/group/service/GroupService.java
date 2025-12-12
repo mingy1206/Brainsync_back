@@ -6,6 +6,8 @@ import com.brainsync.domain.chatting.mapper.ChatRoomMapper;
 import com.brainsync.domain.group.dto.ChatRoomDto;
 import com.brainsync.domain.group.entity.ChatRoomUser;
 import com.brainsync.domain.group.mapper.ChatRoomUserMapper;
+import com.brainsync.global.exception.ChatRoomNotStartedException;
+import com.brainsync.global.exception.EntityNotFoundException;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
@@ -58,5 +60,21 @@ public class GroupService {
         chatRoomUserMapper.insert(chatRoomUser);
 
         return ChatRoomDto.of(chatRoom);
+    }
+
+    public ChatRoomDto getChatRoomDetail(Long chatRoomId) {
+        ChatRoom chatRoom = chatRoomMapper.findById(chatRoomId);
+        if (chatRoom == null) {
+            throw new EntityNotFoundException("존재하지 않는 채팅방입니다. ID: " + chatRoomId);
+        }
+
+        ChatRoomDto chatRoomDto = ChatRoomDto.of(chatRoom);
+
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(chatRoom.getStartChattingTime())) {
+            throw new ChatRoomNotStartedException("채팅방이 아직 시작되지 않았습니다.");
+        }
+
+        return chatRoomDto;
     }
 }
