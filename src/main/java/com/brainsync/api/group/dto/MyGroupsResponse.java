@@ -7,12 +7,13 @@ import java.time.LocalDateTime;
 public record MyGroupsResponse(
         Long id,
         String name,
+        String entryCode,
         LocalDateTime startChattingTime,
         LocalDateTime endChattingTime,
         ChatRoomStateType stateType
 ) {
     public static MyGroupsResponse of(ChatRoomDto chatRoomDto) {
-        return new MyGroupsResponse(chatRoomDto.getRoomId(), chatRoomDto.getRoomName(),
+        return new MyGroupsResponse(chatRoomDto.getRoomId(), chatRoomDto.getRoomName(), chatRoomDto.getEntryCode(),
                 chatRoomDto.getStartChattingTime(), chatRoomDto.getEndChattingTime(), chatRoomDto.getState());
     }
 }
