@@ -19,8 +19,6 @@ public class User {
     private String name;
     private String email;
     private String password;
-    private String profileImage;
-    private LocalDate birthDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

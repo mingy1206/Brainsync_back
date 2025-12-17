@@ -9,8 +9,6 @@ public record UserDTO(
         Long id,
         String name,
         String email,
-        String profileImage,
-        LocalDate birthDate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -19,8 +17,6 @@ public record UserDTO(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getProfileImage(),
-                user.getBirthDate(),
                 user.getCreatedAt(),
                 user.getUpdatedAt()
         );
@@ -31,8 +27,6 @@ public record UserDTO(
                 .id(this.id)
                 .name(this.name)
                 .email(this.email)
-                .profileImage(this.profileImage)
-                .birthDate(this.birthDate)
                 .createdAt(this.createdAt)
                 .updatedAt(this.updatedAt)
                 .build();
