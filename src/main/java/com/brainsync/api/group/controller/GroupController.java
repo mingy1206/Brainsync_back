@@ -3,8 +3,9 @@ package com.brainsync.api.group.controller;
 import com.brainsync.api.group.dto.ChatRoomDetailResponse;
 import com.brainsync.api.group.dto.CreateChatRoomRequest;
 import com.brainsync.api.group.dto.CreateChatRoomResponse;
+import com.brainsync.api.group.dto.JoinChatRoomRequest;
+import com.brainsync.api.group.dto.JoinChatRoomResponse;
 import com.brainsync.api.group.dto.MyGroupsResponse;
-import com.brainsync.domain.chatting.entity.ChatRoom;
 import com.brainsync.domain.group.dto.ChatRoomDto;
 import com.brainsync.domain.group.service.GroupService;
 import com.brainsync.global.response.ApiResponse;
@@ -54,5 +55,19 @@ public class GroupController {
     public ApiResponse<ChatRoomDetailResponse> getChatRoomDetail(@PathVariable Long chatRoomId) {
         ChatRoomDto chatRoomDto = groupService.getChatRoomDetail(chatRoomId);
         return ApiResponse.ok(ChatRoomDetailResponse.of(chatRoomDto));
+    }
+
+    @Operation(
+            summary = "채팅방 참여",
+            description = "입장 코드(entryCode)로 채팅방에 참여합니다. 이미 참여 중인 경우 예외가 발생합니다."
+    )
+    @PostMapping("/join")
+    public ApiResponse<JoinChatRoomResponse> joinChatRoom(
+            @Valid @RequestBody JoinChatRoomRequest request) {
+        ChatRoomDto chatRoomDto = groupService.joinChatRoom(
+                request.entryCode(),
+                request.userId()
+        );
+        return ApiResponse.ok(JoinChatRoomResponse.of(chatRoomDto));
     }
 }

@@ -18,6 +18,7 @@ public enum ExceptionCode {
     CHAT_ROOM_NOT_STARTED("CHAT002", "채팅방이 아직 시작되지 않았습니다.", HttpStatus.BAD_REQUEST),
     CHAT_ROOM_ALREADY_ENDED("CHAT003", "채팅방이 이미 종료되었습니다.", HttpStatus.BAD_REQUEST),
     INVALID_ENTRY_CODE("CHAT004", "유효하지 않은 입장 코드입니다.", HttpStatus.BAD_REQUEST),
+    ALREADY_JOINED_CHAT_ROOM("CHAT005", "이미 참여 중인 채팅방입니다.", HttpStatus.CONFLICT),
 
     // 사용자 관련
     USER_NOT_FOUND("USER001", "존재하지 않는 사용자입니다.", HttpStatus.NOT_FOUND),
