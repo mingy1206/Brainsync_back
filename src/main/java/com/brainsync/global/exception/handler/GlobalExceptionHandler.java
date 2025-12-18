@@ -1,5 +1,6 @@
 package com.brainsync.global.exception.handler;
 
+import com.brainsync.global.exception.AlreadyJoinedChatRoomException;
 import com.brainsync.global.exception.ChatRoomNotStartedException;
 import com.brainsync.global.exception.EntityNotFoundException;
 import com.brainsync.global.exception.ExceptionCode;
@@ -30,6 +31,22 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(
                         ExceptionCode.CHAT_ROOM_NOT_STARTED.getCode(),
                         ExceptionCode.CHAT_ROOM_NOT_STARTED.getMessage(),
+                        List.of(exception.getMessage())
+                ));
+    }
+
+    /**
+     * 이미 참여 중인 채팅방 예외
+     */
+    @ExceptionHandler(AlreadyJoinedChatRoomException.class)
+    public ResponseEntity<ErrorResponse> handleAlreadyJoinedChatRoomException(
+            AlreadyJoinedChatRoomException exception,
+            HttpServletRequest request) {
+        log.info("AlreadyJoinedChatRoomException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getStatus())
+                .body(ErrorResponse.of(
+                        ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getCode(),
+                        ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getMessage(),
                         List.of(exception.getMessage())
                 ));
     }

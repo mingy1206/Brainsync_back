@@ -6,6 +6,7 @@ import com.brainsync.domain.chatting.mapper.ChatRoomMapper;
 import com.brainsync.domain.group.dto.ChatRoomDto;
 import com.brainsync.domain.group.entity.ChatRoomUser;
 import com.brainsync.domain.group.mapper.ChatRoomUserMapper;
+import com.brainsync.global.exception.AlreadyJoinedChatRoomException;
 import com.brainsync.global.exception.ChatRoomNotStartedException;
 import com.brainsync.global.exception.EntityNotFoundException;
 import java.time.LocalDateTime;
@@ -76,5 +77,32 @@ public class GroupService {
         }
 
         return chatRoomDto;
+    }
+
+    @Transactional
+    public ChatRoomDto joinChatRoom(String entryCode, Long userId) {
+        ChatRoom chatRoom = chatRoomMapper.findByEntryCode(entryCode);
+        if (chatRoom == null) {
+            throw new EntityNotFoundException("존재하지 않는 입장 코드입니다: " + entryCode);
+        }
+
+        // 이미 참여 중인지 확인
+        List<ChatRoomUser> existingMembers = chatRoomUserMapper.findByChatRoomId(chatRoom.getId());
+        boolean alreadyJoined = existingMembers.stream()
+                .anyMatch(member -> member.getUsersId().equals(userId));
+
+        if (alreadyJoined) {
+            throw new AlreadyJoinedChatRoomException("이미 참여 중인 채팅방입니다.");
+        }
+
+        // 채팅방에 사용자 추가
+        ChatRoomUser chatRoomUser = ChatRoomUser.builder()
+                .usersId(userId)
+                .chattingRoomsId(chatRoom.getId())
+                .build();
+
+        chatRoomUserMapper.insert(chatRoomUser);
+
+        return ChatRoomDto.of(chatRoom);
     }
 }
