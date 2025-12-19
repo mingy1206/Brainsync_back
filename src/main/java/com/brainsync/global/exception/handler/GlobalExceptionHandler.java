@@ -1,5 +1,6 @@
 package com.brainsync.global.exception.handler;
 
+import com.brainsync.global.exception.AlreadyJoinedChatRoomException;
 import com.brainsync.global.exception.ChatRoomNotStartedException;
 import com.brainsync.global.exception.EntityNotFoundException;
 import com.brainsync.global.exception.ExceptionCode;
@@ -34,6 +35,22 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    /**
+     * 이미 참여 중인 채팅방 예외
+     */
+    @ExceptionHandler(AlreadyJoinedChatRoomException.class)
+    public ResponseEntity<ErrorResponse> handleAlreadyJoinedChatRoomException(
+            AlreadyJoinedChatRoomException exception,
+            HttpServletRequest request) {
+        log.info("AlreadyJoinedChatRoomException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getStatus())
+                .body(ErrorResponse.of(
+                        ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getCode(),
+                        ExceptionCode.ALREADY_JOINED_CHAT_ROOM.getMessage(),
+                        List.of(exception.getMessage())
+                ));
+    }
+
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleEntityNotFoundException(
             EntityNotFoundException exception,
@@ -54,6 +71,33 @@ public class GlobalExceptionHandler {
             IllegalArgumentException exception,
             HttpServletRequest request) {
         log.info("IllegalArgumentException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(ExceptionCode.INVALID_REQUEST.getStatus())
+                .body(ErrorResponse.of(
+                        ExceptionCode.INVALID_REQUEST.getCode(),
+                        ExceptionCode.INVALID_REQUEST.getMessage(),
+                        List.of(exception.getMessage())
+                ));
+    }
+
+    /**
+     * IllegalStateException 처리 (인증 오류 등)
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalStateException(
+            IllegalStateException exception,
+            HttpServletRequest request) {
+        log.info("IllegalStateException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+
+        // 인증 관련 오류인 경우 UNAUTHORIZED 반환
+        if (exception.getMessage().contains("인증")) {
+            return ResponseEntity.status(ExceptionCode.UNAUTHORIZED_EXCEPTION.getStatus())
+                    .body(ErrorResponse.of(
+                            ExceptionCode.UNAUTHORIZED_EXCEPTION.getCode(),
+                            ExceptionCode.UNAUTHORIZED_EXCEPTION.getMessage(),
+                            List.of(exception.getMessage())
+                    ));
+        }
+
         return ResponseEntity.status(ExceptionCode.INVALID_REQUEST.getStatus())
                 .body(ErrorResponse.of(
                         ExceptionCode.INVALID_REQUEST.getCode(),

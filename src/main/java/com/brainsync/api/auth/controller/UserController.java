@@ -17,6 +17,7 @@ import com.brainsync.domain.auth.entity.User;
 import com.brainsync.domain.auth.service.AuthService;
 import com.brainsync.global.response.ApiResponse;
 import com.brainsync.global.security.JwtTokenProvider;
+import com.brainsync.global.util.SecurityUtil;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -82,13 +83,8 @@ public class UserController {
 
     // 내 정보 조회
     @GetMapping("/me")
-    public ApiResponse<UserResponse> me(@RequestHeader("Authorization") String authHeader) {
-        String token = authHeader.replace("Bearer ", "");
-        if (!jwtTokenProvider.validateToken(token)) {
-            throw new RuntimeException("Access Token이 유효하지 않습니다.");
-        }
-
-        Long userId = jwtTokenProvider.getUserIdFromToken(token);
+    public ApiResponse<UserResponse> me() {
+        Long userId = SecurityUtil.getCurrentUserId();
         User user = service.findById(userId);
         if (user == null) throw new RuntimeException("사용자를 찾을 수 없습니다.");
 
