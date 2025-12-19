@@ -33,8 +33,16 @@ public class UserController {
     // 로그인
     @PostMapping("/login")
     public ApiResponse<TokenResponse> login(@Valid @RequestBody UserLoginRequest request) {
-        User user = service.login(request.email(), request.password());
-        if (user == null) throw new RuntimeException("로그인 실패");
+        User user = service.login(request.email());
+        if (user == null) {
+            throw new RuntimeException("사용자를 찾을 수 없습니다.");
+        }
+
+        // 입력한 비밀번호와 DB 해시 비교
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new RuntimeException("비밀번호가 일치하지 않습니다.");
+        }
+
 
         String accessToken = jwtTokenProvider.createAccessToken(user.getId());
         String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
