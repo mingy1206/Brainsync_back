@@ -9,6 +9,7 @@ import com.brainsync.api.group.dto.MyGroupsResponse;
 import com.brainsync.domain.group.dto.ChatRoomDto;
 import com.brainsync.domain.group.service.GroupService;
 import com.brainsync.global.response.ApiResponse;
+import com.brainsync.global.util.SecurityUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,8 +27,9 @@ public class GroupController {
     private final GroupService groupService;
 
     @Operation(summary = "내 채팅방 목록 조회", description = "사용자가 참여 중인 채팅방 목록을 조회합니다")
-    @GetMapping("/{userId}")
-    public ApiResponse<List<MyGroupsResponse>> getGroupList(@PathVariable Long userId) {
+    @GetMapping
+    public ApiResponse<List<MyGroupsResponse>> getGroupList() {
+        Long userId = SecurityUtil.getCurrentUserId();
         List<MyGroupsResponse> chatRoomDto = groupService.getGroupList(userId).stream()
                 .map(MyGroupsResponse::of)
                 .toList();
@@ -38,11 +40,12 @@ public class GroupController {
     @PostMapping
     public ApiResponse<CreateChatRoomResponse> createChatRoom(
             @Valid @RequestBody CreateChatRoomRequest request) {
+        Long userId = SecurityUtil.getCurrentUserId();
         ChatRoomDto response = groupService.createChatRoom(
                 request.name(),
                 request.startChattingTime(),
                 request.timeLimit(),
-                request.userId()
+                userId
         );
         return ApiResponse.ok(CreateChatRoomResponse.of(response));
     }
@@ -64,9 +67,10 @@ public class GroupController {
     @PostMapping("/join")
     public ApiResponse<JoinChatRoomResponse> joinChatRoom(
             @Valid @RequestBody JoinChatRoomRequest request) {
+        Long userId = SecurityUtil.getCurrentUserId();
         ChatRoomDto chatRoomDto = groupService.joinChatRoom(
                 request.entryCode(),
-                request.userId()
+                userId
         );
         return ApiResponse.ok(JoinChatRoomResponse.of(chatRoomDto));
     }
