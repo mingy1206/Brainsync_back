@@ -18,8 +18,8 @@ public class AuthService {
     /**
      * 로그인: 이메일/비밀번호로 사용자 조회
      */
-    public User login(String email, String password) {
-        return userMapper.login(email, password);
+    public User login(String email) {
+        return userMapper.login(email);
     }
 
     /**

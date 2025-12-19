@@ -26,7 +26,6 @@
         SELECT id, name, email, password, created_at, updated_at
         FROM users
         WHERE email = #{email}
-          AND password = #{password}
     </select>
     
     <select id="findById" resultMap="userResultMap">
