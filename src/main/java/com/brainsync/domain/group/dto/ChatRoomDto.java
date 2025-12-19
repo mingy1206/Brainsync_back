@@ -42,6 +42,12 @@ public class ChatRoomDto {
 
         Duration duration;
         switch (timeLimit) {
+            case ONE_MIN:
+                duration = Duration.ofMinutes(1);
+                break;
+            case THREE_MIN:
+                duration = Duration.ofMinutes(3);
+                break;
             case TEN_MIN:
                 duration = Duration.ofMinutes(10);
                 break;
