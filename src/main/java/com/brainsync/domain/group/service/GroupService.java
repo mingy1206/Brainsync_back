@@ -40,14 +40,13 @@ public class GroupService {
     }
 
     @Transactional
-    public ChatRoomDto createChatRoom(String name, LocalDateTime startChattingTime,
-                                      TimeLimitType timeLimit, Long userId) {
+    public ChatRoomDto createChatRoom(String name, TimeLimitType timeLimit, Long userId) {
         String entryCode = inviteTokenGenerator.generateUniqueEntryCode();
 
         ChatRoom chatRoom = ChatRoom.builder()
                 .entryCode(entryCode)
                 .name(name)
-                .startChattingTime(startChattingTime)
+                .startChattingTime(LocalDateTime.now())
                 .timeLimit(timeLimit)
                 .build();
 

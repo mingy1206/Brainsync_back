@@ -43,5 +43,10 @@ public interface ChatRoomMapper {
      * ID 리스트로 채팅방 여러 개 조회
      */
     List<ChatRoom> findAllByIds(@Param("ids") List<Long> ids);
+
+    /**
+     * 채팅방 product 필드 수정
+     */
+    int updateProduct(@Param("id") Long id, @Param("product") String product);
 }
 
