@@ -20,6 +20,7 @@ public class ChatRoom {
     private String name;
     private LocalDateTime startChattingTime;
     private TimeLimitType timeLimit; // ENUM
+    private String product;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
