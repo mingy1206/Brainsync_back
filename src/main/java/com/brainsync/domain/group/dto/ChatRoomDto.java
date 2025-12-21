@@ -16,15 +16,17 @@ public class ChatRoomDto {
     private final LocalDateTime startChattingTime;
     private final LocalDateTime endChattingTime;
     private final ChatRoomStateType state;
+    private final String productId;
 
 
-    private ChatRoomDto(Long roomId, String roomName, String entryCode, LocalDateTime startChattingTime, LocalDateTime endChattingTime, ChatRoomStateType state) {
+    private ChatRoomDto(Long roomId, String roomName, String entryCode, LocalDateTime startChattingTime, LocalDateTime endChattingTime, ChatRoomStateType state, String productId) {
         this.roomId = roomId;
         this.roomName = roomName;
         this.entryCode = entryCode;
         this.startChattingTime = startChattingTime;
         this.endChattingTime = endChattingTime;
         this.state = state;
+        this.productId = productId;
     }
 
     public static ChatRoomDto of(ChatRoom chatRoom) {
@@ -32,7 +34,7 @@ public class ChatRoomDto {
         TimeLimitType limit = chatRoom.getTimeLimit();
         LocalDateTime end = computeEndTime(start, limit);
         ChatRoomStateType computedState = computeState(start, end);
-        return new ChatRoomDto(chatRoom.getId(), chatRoom.getName(), chatRoom.getEntryCode(), start, end, computedState);
+        return new ChatRoomDto(chatRoom.getId(), chatRoom.getName(), chatRoom.getEntryCode(), start, end, computedState, chatRoom.getProduct());
     }
 
     private static LocalDateTime computeEndTime(LocalDateTime startTime, TimeLimitType timeLimit) {
