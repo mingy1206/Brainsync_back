@@ -8,14 +8,11 @@ import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 @Configuration
-@EnableMongoRepositories(basePackages = "com.brainsync.domain.*.repository")
+@EnableMongoRepositories(basePackages = "com.brainsync.domain.chatting.repository")
 public class MongoConfig {
 
     @Value("${spring.data.mongodb.uri}")
     private String mongoUri;
-
-    @Value("${spring.data.mongodb.database}")
-    private String mongoDatabase;
 
     @Bean
     public MongoTemplate mongoTemplate() {

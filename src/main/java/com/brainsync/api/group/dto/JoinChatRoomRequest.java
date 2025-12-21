@@ -8,11 +8,7 @@ import jakarta.validation.constraints.NotNull;
 public record JoinChatRoomRequest(
         @Schema(description = "채팅방 입장 코드", example = "ABC12345")
         @NotBlank(message = "입장 코드는 필수입니다")
-        String entryCode,
-
-        @Schema(description = "사용자 ID", example = "1")
-        @NotNull(message = "사용자 ID는 필수입니다")
-        Long userId
+        String entryCode
 ) {
 }
 

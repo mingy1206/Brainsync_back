@@ -12,6 +12,8 @@ public interface UserMapper {
     int insertUser(User user);
 
     User login(@Param("email") String email);
-    
+
     User findById(@Param("id") Long id);
+    
+    int updateUser(User user);
 }

@@ -35,7 +35,12 @@ public class AuthService {
      */
     public User findById(Long id) {
         return userMapper.findById(id);
-    }	
+    }
+    
+    public User update(User user) {
+        userMapper.updateUser(user);
+        return user;
+    }
 
     /**
      * Refresh Token 저장 (Redis에 저장, 유효기간 7일)
