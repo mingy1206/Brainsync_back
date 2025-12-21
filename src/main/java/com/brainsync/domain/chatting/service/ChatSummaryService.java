@@ -85,7 +85,7 @@ public class ChatSummaryService {
         List<Map<String, String>> messages = new ArrayList<>();
         Map<String, String> systemMessage = new HashMap<>();
         systemMessage.put("role", "system");
-        systemMessage.put("content", "You are an AI assistant specializing in summarization. Please summarize the key ideas from the following chat messages in a concise manner, keeping the summary under 800 tokens.");
+        systemMessage.put("content", "You are an AI assistant specializing in summarization. Summarize the key ideas from the following chat messages. Be concise, but feel free to use up to 2000 tokens to provide a comprehensive summary if the source text is long or detailed.");
         messages.add(systemMessage);
 
         Map<String, String> userMessage = new HashMap<>();
