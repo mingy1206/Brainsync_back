@@ -10,10 +10,18 @@ public record MyGroupsResponse(
         String entryCode,
         LocalDateTime startChattingTime,
         LocalDateTime endChattingTime,
-        ChatRoomStateType stateType
+        ChatRoomStateType stateType,
+        String productId
 ) {
     public static MyGroupsResponse of(ChatRoomDto chatRoomDto) {
-        return new MyGroupsResponse(chatRoomDto.getRoomId(), chatRoomDto.getRoomName(), chatRoomDto.getEntryCode(),
-                chatRoomDto.getStartChattingTime(), chatRoomDto.getEndChattingTime(), chatRoomDto.getState());
+        return new MyGroupsResponse(
+                chatRoomDto.getRoomId(),
+                chatRoomDto.getRoomName(),
+                chatRoomDto.getEntryCode(),
+                chatRoomDto.getStartChattingTime(),
+                chatRoomDto.getEndChattingTime(),
+                chatRoomDto.getState(),
+                chatRoomDto.getProductId()
+        );
     }
 }
