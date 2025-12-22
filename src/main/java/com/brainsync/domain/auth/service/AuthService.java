@@ -18,8 +18,8 @@ public class AuthService {
     /**
      * 로그인: 이메일/비밀번호로 사용자 조회
      */
-    public User login(String email, String password) {
-        return userMapper.login(email, password);
+    public User login(String email) {
+        return userMapper.login(email);
     }
 
     /**
@@ -35,7 +35,12 @@ public class AuthService {
      */
     public User findById(Long id) {
         return userMapper.findById(id);
-    }	
+    }
+    
+    public User update(User user) {
+        userMapper.updateUser(user);
+        return user;
+    }
 
     /**
      * Refresh Token 저장 (Redis에 저장, 유효기간 7일)
