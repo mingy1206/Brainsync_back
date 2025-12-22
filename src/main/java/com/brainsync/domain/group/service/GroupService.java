@@ -31,6 +31,12 @@ public class GroupService {
         List<Long> chatRoomIds = chatRoomUserMapper.findByUserId(userId).stream()
                 .map(ChatRoomUser::getChattingRoomsId)
                 .toList();
+
+        // 채팅방이 없으면 빈 리스트 반환
+        if (chatRoomIds.isEmpty()) {
+            return List.of();
+        }
+
         List<ChatRoom> chatRooms = chatRoomMapper.findAllByIds(chatRoomIds);
         return chatRooms.stream()
                 .map(ChatRoomDto::of)
