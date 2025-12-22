@@ -50,6 +50,7 @@ public class GroupController {
         Long userId = SecurityUtil.getCurrentUserId();
         ChatRoomDto response = groupService.createChatRoom(
                 request.name(),
+                request.startChattingTime(),
                 request.timeLimit(),
                 userId
         );
