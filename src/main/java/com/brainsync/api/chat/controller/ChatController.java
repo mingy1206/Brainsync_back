@@ -13,16 +13,27 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.stereotype.Controller;
+import com.brainsync.domain.chatting.service.ChatService;
+import com.brainsync.global.response.ApiResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/chat")
 public class ChatController {
 
     private final RedisPublisher redisPublisher;
     private final RedisSubscriber redisSubscriber;
     private final RedisMessageListenerContainer redisMessageListener;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final ChatService chatService;
 
     // 채팅방(Topic) 관리를 위한 Map (메모리에 저장, 실제 서비스는 Redis에 방 정보 저장 필요)
     private final Map<String, ChannelTopic> channels = new ConcurrentHashMap<>();
@@ -36,18 +47,19 @@ public class ChatController {
         String roomId = message.getRoomId();
         String redisKey = "CHAT_ROOM:" + roomId;
 
-        // 1. 해당 방의 토픽이 없으면 새로 생성하고 리스너 추가
-        // (즉, 채팅방이 처음 생성되거나 서버가 재시작된 경우 처리)
         if (!channels.containsKey(roomId)) {
             ChannelTopic channel = new ChannelTopic("room:" + roomId);
             redisMessageListener.addMessageListener(redisSubscriber, channel);
             channels.put(roomId, channel);
         }
 
-        // 2. Redis에 채팅 메시지 저장 (List 자료구조 사용)
         redisTemplate.opsForList().rightPush(redisKey, message);
-
-        // 3. Redis로 메시지 발행 -> RedisSubscriber가 받아서 WebSocket으로 뿌림
         redisPublisher.publish(channels.get(roomId), message);
+    }
+
+    @GetMapping("/{roomId}/history")
+    public ApiResponse<List<ChatMessage>> getChatHistory(@PathVariable String roomId) {
+        List<ChatMessage> chatHistory = chatService.getChatHistory(roomId);
+        return ApiResponse.ok(chatHistory);
     }
 }

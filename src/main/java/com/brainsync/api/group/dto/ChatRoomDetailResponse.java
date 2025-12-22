@@ -13,13 +13,17 @@ public record ChatRoomDetailResponse(
         String name,
 
         @Schema(description = "채팅 종료 시간", example = "2025-12-12T15:00:00")
-        LocalDateTime endChattingTime
+        LocalDateTime endChattingTime,
+
+        @Schema(description = "생성된 AI 요약본 ID", example = "60c72b93d0a9b3a0a0f4e5f1")
+        String productId
 ) {
     public static ChatRoomDetailResponse of(ChatRoomDto chatRoomDto) {
         return new ChatRoomDetailResponse(
                 chatRoomDto.getRoomId(),
                 chatRoomDto.getRoomName(),
-                chatRoomDto.getEndChattingTime()
+                chatRoomDto.getEndChattingTime(),
+                chatRoomDto.getProductId()
         );
     }
 }

@@ -41,7 +41,9 @@ public class GroupService {
         return chatRooms.stream()
                 .map(ChatRoomDto::of)
                 .sorted(Comparator.comparing(
-                        ChatRoomDto::getStartChattingTime))
+                        ChatRoomDto::getStartChattingTime,
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
                 .collect(Collectors.toList());
     }
 
