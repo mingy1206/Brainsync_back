@@ -10,7 +10,10 @@ public record ChatRoomDetailResponse(
         Long id,
 
         @Schema(description = "채팅방 이름", example = "AI 스터디 그룹")
-        String name,
+        String roomName,
+
+        @Schema(description = "채팅방 초대 코드", example = "ABC123DE")
+        String entryCode,
 
         @Schema(description = "채팅 종료 시간", example = "2025-12-12T15:00:00")
         LocalDateTime endChattingTime,
@@ -22,6 +25,7 @@ public record ChatRoomDetailResponse(
         return new ChatRoomDetailResponse(
                 chatRoomDto.getRoomId(),
                 chatRoomDto.getRoomName(),
+                chatRoomDto.getEntryCode(),
                 chatRoomDto.getEndChattingTime(),
                 chatRoomDto.getProductId()
         );
