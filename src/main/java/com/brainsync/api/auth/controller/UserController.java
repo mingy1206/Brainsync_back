@@ -65,9 +65,14 @@ public class UserController {
 		return ApiResponse.noContent();
 	}
 
-	// 회원가입 (비밀번호 해싱 적용)
+	// 회원가입 (비밀번호 해싱 적용 + 이메일 중복 체크)
 	@PostMapping("/register")
 	public ApiResponse<UserResponse> register(@Valid @RequestBody UserRegisterRequest request) {
+		// 이메일 중복 확인
+		if (service.existsByEmail(request.email())) {
+			throw new RuntimeException("중복된 이메일입니다.");
+		}
+
 		String encodedPassword = passwordEncoder.encode(request.password());
 
 		User newUser = User.builder().name(request.name()).email(request.email()).password(encodedPassword).build();
@@ -98,6 +103,13 @@ public class UserController {
 
 		// 이름만 수정
 		user.setName(request.name());
+
+		// 비밀번호 수정 (옵션)
+		if (request.password() != null && !request.password().isBlank()) {
+			String encodedPassword = passwordEncoder.encode(request.password());
+			user.setPassword(encodedPassword);
+		}
+
 		User updated = service.update(user);
 
 		return ApiResponse.ok(UserResponse.of(updated));

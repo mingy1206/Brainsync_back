@@ -8,7 +8,8 @@ import lombok.Getter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> extends BaseResponse {
 
-    private final T data;
+    private T data;
+
 
     private ApiResponse(T data) {
         super(true);
@@ -26,4 +27,6 @@ public class ApiResponse<T> extends BaseResponse {
     public static <T> ApiResponse<T> noContent() {
         return new ApiResponse<>(null);
     }
+    
+
 }

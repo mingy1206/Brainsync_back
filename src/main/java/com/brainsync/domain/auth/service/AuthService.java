@@ -41,6 +41,11 @@ public class AuthService {
         userMapper.updateUser(user);
         return user;
     }
+    
+    public boolean existsByEmail(String email) {
+        User user = userMapper.login(email); // login은 email로 조회하는 메서드
+        return user != null;
+    }
 
     /**
      * Refresh Token 저장 (Redis에 저장, 유효기간 7일)
