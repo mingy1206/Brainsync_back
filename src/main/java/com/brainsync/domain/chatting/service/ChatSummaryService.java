@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChatSummaryService {
 
+    private final RestTemplate restTemplate;
     private final RedisTemplate<String, Object> redisTemplate;
     private final ChatSummaryRepository chatSummaryRepository;
     private final ChatRoomMapper chatRoomMapper;
@@ -73,7 +74,6 @@ public class ChatSummaryService {
     }
 
     private String callOpenAiApi(String prompt) throws JsonProcessingException {
-        RestTemplate restTemplate = new RestTemplate();
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", "Bearer " + openaiApiKey);
