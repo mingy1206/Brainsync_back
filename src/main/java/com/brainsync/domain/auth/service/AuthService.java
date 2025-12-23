@@ -82,7 +82,8 @@ public class AuthService {
 
 		User newUser = User.builder().name(request.name()).email(request.email()).password(encodedPassword).build();
 		userMapper.insertUser(newUser);
-		return newUser;
+		User savedUser = userMapper.login(newUser.getEmail());
+		return savedUser;
 	}
 
 	/**
