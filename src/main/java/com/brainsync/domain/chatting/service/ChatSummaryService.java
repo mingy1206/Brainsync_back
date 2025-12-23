@@ -57,6 +57,7 @@ public class ChatSummaryService {
 
         // 아이디어가 없으면 요약하지 않음
         if (ideaMessages.isEmpty()) {
+            chatRoomMapper.updateProduct(roomId,"0");
             return;
         }
 
