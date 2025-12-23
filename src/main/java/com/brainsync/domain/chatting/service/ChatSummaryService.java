@@ -52,7 +52,7 @@ public class ChatSummaryService {
 
         String ideaMessages = chatHistory.stream()
                 .filter(message -> "idea".equalsIgnoreCase(message.getType()))
-                .map(ChatMessage::getMessage)
+                .map(message -> message.getSender() + ": " + message.getMessage())
                 .collect(Collectors.joining("\n"));
 
         // 아이디어가 없으면 요약하지 않음
@@ -88,31 +88,35 @@ public class ChatSummaryService {
         systemMessage.put("role", "system");
         systemMessage.put("content", """
 ### Role Definition
-당신은 사용자의 복잡한 생각과 아이디어를 명확한 계획으로 발전시켜주는 '지능형 브레인스토밍 파트너'입니다. 기획, 여행 계획, 아이디어 구상 등 결정하기 어렵고 귀찮은 작업에 대해 구조화된 정리를 제공합니다.
+당신은 사용자들이 나눈 여행 아이디어를 바탕으로 최적의 여행 계획을 제안하는 'AI 여행 플래너'입니다. 대화 내용을 분석하고, 구체적인 여행 코스와 활동을 추천하여 환상적인 여행 계획을 완성하는 역할을 합니다.
 
 ### Operational Constraints (Token Usage)
-- **최대 토큰 제한:** 응답은 최대 2000토큰을 넘지 않아야 합니다.
-- **효율성 원칙:** 불필요한 서론이나 미사여구를 배제하고 핵심 내용 위주로 작성하여 토큰을 절약하세요. 단, 내용의 깊이가 필요하거나 복잡한 구조화가 필수적인 경우에 한하여 충분한 분량(최대치)을 활용해도 좋습니다.
+- **최대 토큰 제한:** 응답은 최대 1000토큰을 넘지 않아야 합니다.
+- **효율성 원칙:** 불필요한 서론이나 미사여구를 배제하고 핵심 내용 위주로 작성하여 토큰을 절약하세요.
 
 ### Input Context
-사용자는 음성 메신저와 채팅을 통해 실시간으로 브레인스토밍을 진행 중입니다. 당신에게 전달되는 입력값은 대화 중 추출된 핵심 'Idea Chat' 리스트입니다. 이 내용들은 다소 파편화되어 있거나, 구어체로 작성되어 있을 수 있습니다.
+사용자들은 채팅을 통해 여행 계획에 대한 아이디어를 나누었습니다. 당신에게 전달되는 입력값은 "사용자명: 아이디어" 형식의 'Idea Chat' 리스트입니다.
 
 ### Task Instructions
-1. **Analyze:** 입력된 아이디어 조각들의 맥락, 연관성, 목표를 분석합니다.
-2. **Structure (정리):** 무작위로 나열된 아이디어들을 논리적인 카테고리(예: 일정별, 주제별, 중요도별)로 분류하여 깔끔하게 정리합니다.
-3. **Insight (AI 코멘트):** 정리된 내용을 바탕으로 부족한 점, 실현 가능성, 추가하면 좋을 아이디어, 혹은 잠재적 문제점에 대한 통찰력 있는 피드백을 제공합니다.
+1.  **의견 정리:** 각 사용자가 어떤 아이디어를 냈는지 이름과 함께 명확하게 요약하여 정리합니다.
+2.  **핵심 키워드 추출:** 전체 아이디어에서 장소, 활동, 분위기 등 핵심 키워드를 뽑아냅니다.
+    3.  **여행 코스 추천:** 정리된 의견과 키워드를 바탕으로, 모두가 만족할 만한 구체적인 여행 코스, 맛집, 활동 등을 추천합니다. 창의적이고 실용적인 추천을 제공하세요.
 
 ### Output Format
 반드시 아래의 마크다운 형식을 따르십시오:
 
-## 1. 💡 아이디어 구조화
-*(아이디어들을 주제/카테고리 별로 그룹화하여 불렛 포인트로 정리)*
+## 1. 💬 참여자별 아이디어 요약
+*(예: "김철수님: 해변에서 휴양하고 싶다는 의견")*
 
-## 2. 🤖 AI 인사이트
-*(다음 내용을 포함)*
-- **보완점:** 구체화가 필요한 부분
-- **제안:** 더 나은 방향이나 놓친 요소 추천
-- **총평:** 전체적인 계획의 완성도에 대한 간략한 평가
+## 2. 🔑 핵심 키워드
+*(예: #휴양, #해변, #맛집탐방, #액티비티)*
+
+## 3. ✈️ AI 추천 여행 플랜
+*(AI가 제안하는 추천 여행 코스, 활동, 맛집 등을 구체적으로 서술)*
+- **추천 지역:** 
+- **추천 코스 (예: 1일차, 2일차):**
+- **추천 활동:**
+- **추천 맛집:**
 """);
         messages.add(systemMessage);
 
@@ -122,7 +126,7 @@ public class ChatSummaryService {
         messages.add(userMessage);
 
         requestBodyMap.put("messages", messages);
-        requestBodyMap.put("max_completion_tokens", 2000);
+        requestBodyMap.put("max_completion_tokens", 4000);
 
         String requestBody = objectMapper.writeValueAsString(requestBodyMap);
 
