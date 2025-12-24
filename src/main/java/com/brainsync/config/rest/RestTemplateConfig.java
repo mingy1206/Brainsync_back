@@ -14,9 +14,9 @@ public class RestTemplateConfig {
     public RestTemplate restTemplate() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 
-        // 60초로 타임아웃 설정
-        factory.setConnectTimeout(60000); 
-        factory.setReadTimeout(60000); 
+        // 180초로 타임아웃 설정
+        factory.setConnectTimeout(180000); 
+        factory.setReadTimeout(180000); 
 
         return new RestTemplate(factory);
     }
