@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.brainsync.domain.group.mapper.ChatRoomUserMapper">
+
+    <!-- Result Map -->
+    <resultMap id="chatRoomUserResultMap" type="com.brainsync.domain.group.entity.ChatRoomUser">
+        <id property="id" column="id"/>
+        <result property="usersId" column="users_id"/>
+        <result property="chattingRoomsId" column="chatting_rooms_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 사용자의 채팅방 목록 조회 -->
+    <select id="findByUserId" resultMap="chatRoomUserResultMap">
+        SELECT id, users_id, chatting_rooms_id, created_at, updated_at
+        FROM chatting_users
+        WHERE users_id = #{userId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 채팅방의 사용자 목록 조회 -->
+    <select id="findByChatRoomId" resultMap="chatRoomUserResultMap">
+        SELECT id, users_id, chatting_rooms_id, created_at, updated_at
+        FROM chatting_users
+        WHERE chatting_rooms_id = #{chatRoomId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 채팅방-사용자 관계 생성 -->
+    <insert id="insert" parameterType="com.brainsync.domain.group.entity.ChatRoomUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chatting_users (users_id, chatting_rooms_id, created_at, updated_at)
+        VALUES (#{usersId}, #{chattingRoomsId}, NOW(), NOW())
+    </insert>
+
+    <!-- 채팅방에서 사용자 제거 -->
+    <delete id="delete">
+        DELETE FROM chatting_users
+        WHERE chatting_rooms_id = #{chatRoomId}
+          AND users_id = #{userId}
+    </delete>
+
+</mapper>

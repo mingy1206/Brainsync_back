@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.brainsync.domain.auth.mapper.UserMapper">
+
+	<resultMap id="userResultMap"
+		type="com.brainsync.domain.auth.entity.User">
+		<id property="id" column="id" />
+		<result property="name" column="name" />
+		<result property="email" column="email" />
+		<result property="password" column="password" />
+		<result property="createdAt" column="created_at" />
+		<result property="updatedAt" column="updated_at" />
+	</resultMap>
+
+	<!-- 회원가입 -->
+	<insert id="insertUser"
+		parameterType="com.brainsync.domain.auth.entity.User"
+		useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO users (name, email, password, created_at, updated_at)
+		VALUES (#{name}, #{email}, #{password}, NOW(), NOW())
+	</insert>
+
+	<!-- 로그인 -->
+	<select id="login" resultMap="userResultMap">
+		SELECT id, name, email, password, created_at, updated_at
+		FROM users
+		WHERE email = #{email}
+	</select>
+
+	<select id="findById" resultMap="userResultMap">
+		SELECT id, name, email, password, created_at, updated_at
+		FROM users
+		WHERE id = #{id}
+	</select>
+
+	<update id="updateUser" parameterType="com.brainsync.domain.auth.entity.User">
+    UPDATE users
+    SET name = #{name},
+        <if test="password != null">
+            password = #{password},
+        </if>
+        updated_at = NOW()
+    WHERE id = #{id}
+</update>
+
+
+</mapper>
