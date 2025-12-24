@@ -1,19 +1,28 @@
 package com.brainsync.global.exception.handler;
 
-import com.brainsync.global.exception.AlreadyJoinedChatRoomException;
-import com.brainsync.global.exception.ChatRoomNotStartedException;
-import com.brainsync.global.exception.EntityNotFoundException;
-import com.brainsync.global.exception.ExceptionCode;
-import com.brainsync.global.response.ErrorResponse;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import com.brainsync.global.exception.AlreadyJoinedChatRoomException;
+import com.brainsync.global.exception.ChatRoomNotStartedException;
+import com.brainsync.global.exception.EmailExistException;
+import com.brainsync.global.exception.EntityNotFoundException;
+import com.brainsync.global.exception.ExceptionCode;
+import com.brainsync.global.exception.InvalidPasswordException;
+import com.brainsync.global.exception.InvalidRefreshTokenException;
+import com.brainsync.global.exception.InvalidTokenException;
+import com.brainsync.global.exception.PasswordTooShortException;
+import com.brainsync.global.exception.UserNotFoundException;
+import com.brainsync.global.response.ErrorResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestControllerAdvice
@@ -113,21 +122,76 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException exception,
             HttpServletRequest request) {
-        log.info("MethodArgumentNotValidException 발생, URI: {}", request.getRequestURI());
-
-        List<String> errors = exception.getBindingResult()
+    	// 첫 번째 필드 에러 메시지 가져오기
+        String errorMessage = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .collect(Collectors.toList());
+                .map(FieldError::getDefaultMessage)
+                .findFirst()
+                .orElse("입력값 검증에 실패했습니다.");
 
-        return ResponseEntity.badRequest()
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of("VALIDATION_FAILED", errorMessage));
+
+    }
+    
+    @ExceptionHandler(EmailExistException.class)
+    public ResponseEntity<ErrorResponse> handleEmailExistException(
+    		EmailExistException exception,
+            HttpServletRequest request) {
+        log.info("EmailExistException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErrorResponse.of(
-                        ExceptionCode.INVALID_REQUEST.getCode(),
-                        "입력값 검증에 실패했습니다.",
-                        errors
+                        "DUPLICATE_EMAIL",
+                        exception.getMessage()
                 ));
     }
+    
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPasswordException(
+            InvalidPasswordException exception,
+            HttpServletRequest request) {
+        log.info("InvalidPasswordException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of("INVALID_PASSWORD", exception.getMessage()));
+    }
+    
+    @ExceptionHandler(PasswordTooShortException.class)
+    public ResponseEntity<ErrorResponse> handlePasswordTooShortException(
+            PasswordTooShortException exception,
+            HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of("PASSWORD_TOO_SHORT", exception.getMessage()));
+    }
+    
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTokenException(
+            InvalidTokenException exception,
+            HttpServletRequest request) {
+        log.info("InvalidTokenException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of("INVALID_TOKEN", exception.getMessage()));
+    }
+    
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFoundException(
+            UserNotFoundException exception,
+            HttpServletRequest request) {
+        log.info("UserNotFoundException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of("USER_NOT_FOUND", exception.getMessage()));
+    }
+    
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRefreshTokenException(
+            InvalidRefreshTokenException exception,
+            HttpServletRequest request) {
+        log.info("InvalidRefreshTokenException 발생: {}, URI: {}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of("INVALID_REFRESH_TOKEN", exception.getMessage()));
+    }
+    
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(
