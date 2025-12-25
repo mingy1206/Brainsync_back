@@ -12,6 +12,7 @@
         <result property="startChattingTime" column="start_chatting_time"/>
         <result property="timeLimit" column="time_limit"/>
         <result property="product" column="product"/>
+        <result property="summaryStatus" column="summary_status"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
@@ -24,6 +25,7 @@
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
                product,
+               summary_status as summaryStatus,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -38,6 +40,7 @@
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
                product,
+               summary_status as summaryStatus,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -52,6 +55,7 @@
                start_chatting_time as startChattingTime,
                time_limit as timeLimit,
                product,
+               summary_status as summaryStatus,
                created_at as createdAt,
                updated_at as updatedAt
         FROM chatting_rooms
@@ -61,8 +65,8 @@
     <!-- 채팅방 생성 -->
     <insert id="insert" parameterType="com.brainsync.domain.chatting.entity.ChatRoom"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO chatting_rooms (entry_code, name, start_chatting_time, time_limit, product, created_at, updated_at)
-        VALUES (#{entryCode}, #{name}, #{startChattingTime}, #{timeLimit}, #{product}, NOW(), NOW())
+        INSERT INTO chatting_rooms (entry_code, name, start_chatting_time, time_limit, product, summary_status, created_at, updated_at)
+        VALUES (#{entryCode}, #{name}, #{startChattingTime}, #{timeLimit}, #{product}, 'NONE', NOW(), NOW())
     </insert>
 
     <!-- 채팅방 정보 수정 -->
@@ -73,6 +77,7 @@
             start_chatting_time = #{startChattingTime},
             time_limit = #{timeLimit},
             product = #{product},
+            summary_status = #{summaryStatus},
             updated_at = NOW()
         WHERE id = #{id}
     </update>
@@ -85,7 +90,7 @@
 
     <!-- ID 리스트로 채팅방 여러 개 조회 -->
     <select id="findAllByIds" resultMap="chatRoomResultMap">
-        SELECT id, entry_code, name, start_chatting_time, time_limit, product, created_at, updated_at
+        SELECT id, entry_code, name, start_chatting_time, time_limit, product, summary_status, created_at, updated_at
         FROM chatting_rooms
         WHERE id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">
@@ -100,6 +105,14 @@
         SET product = #{product},
             updated_at = NOW()
         WHERE id = #{id}
+    </update>
+
+    <!-- 요약 상태를 원자적으로 IN_PROGRESS로 변경 -->
+    <update id="atomicSetStatusInProgress">
+        UPDATE chatting_rooms
+        SET summary_status = 'IN_PROGRESS',
+            updated_at = NOW()
+        WHERE id = #{id} AND summary_status = 'NONE'
     </update>
 
 </mapper>

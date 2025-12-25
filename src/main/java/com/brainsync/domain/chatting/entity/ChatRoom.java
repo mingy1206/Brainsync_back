@@ -1,5 +1,6 @@
 package com.brainsync.domain.chatting.entity;
 
+import com.brainsync.domain.chatting.enums.SummaryStatus;
 import com.brainsync.domain.chatting.enums.TimeLimitType;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -21,6 +22,7 @@ public class ChatRoom {
     private LocalDateTime startChattingTime;
     private TimeLimitType timeLimit; // ENUM
     private String product;
+    private SummaryStatus summaryStatus;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
