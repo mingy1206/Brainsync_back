@@ -48,5 +48,11 @@ public interface ChatRoomMapper {
      * 채팅방 product 필드 수정
      */
     int updateProduct(@Param("id") Long id, @Param("product") String product);
+
+    /**
+     * 요약 상태를 원자적으로 IN_PROGRESS로 변경
+     * @return 영향을 받은 행의 수 (1이면 성공, 0이면 실패)
+     */
+    int atomicSetStatusInProgress(@Param("id") Long id);
 }
 

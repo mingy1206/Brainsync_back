@@ -15,8 +15,14 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // 모든 origin 허용
-        configuration.addAllowedOriginPattern("*");
+        // 허용할 출처(origin) 목록을 명시적으로 설정
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "http://127.0.0.1:5173",
+                "http://127.0.0.1:3000",
+                "http://34.64.88.27"
+        ));
 
         // 모든 HTTP 메서드 허용
         configuration.setAllowedMethods(List.of("*"));

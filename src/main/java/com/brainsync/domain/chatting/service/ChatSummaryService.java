@@ -1,7 +1,9 @@
 package com.brainsync.domain.chatting.service;
 
 import com.brainsync.domain.chatting.entity.ChatMessage;
+import com.brainsync.domain.chatting.entity.ChatRoom;
 import com.brainsync.domain.chatting.entity.ChatSummary;
+import com.brainsync.domain.chatting.enums.SummaryStatus;
 import com.brainsync.domain.chatting.mapper.ChatRoomMapper;
 import com.brainsync.domain.chatting.repository.ChatSummaryRepository;
 import com.brainsync.global.exception.EntityNotFoundException;
@@ -12,12 +14,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -25,6 +29,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ChatSummaryService {
 
     private final RestTemplate restTemplate;
@@ -42,31 +47,65 @@ public class ChatSummaryService {
     @Value("${openai.api.model}")
     private String openaiApiModel;
 
+    @Transactional
     public void createChatSummary(Long roomId) throws JsonProcessingException {
-        String redisKey = "CHAT_ROOM:" + roomId;
-        List<Object> chatHistoryObjects = redisTemplate.opsForList().range(redisKey, 0, -1);
+        // 1. 상태를 'NONE' -> 'IN_PROGRESS'로 원자적으로 변경 시도
+        int affectedRows = chatRoomMapper.atomicSetStatusInProgress(roomId);
 
-        List<ChatMessage> chatHistory = chatHistoryObjects.stream()
-                .map(obj -> objectMapper.convertValue(obj, ChatMessage.class))
-                .collect(Collectors.toList());
-
-        String ideaMessages = chatHistory.stream()
-                .filter(message -> "idea".equalsIgnoreCase(message.getType()))
-                .map(message -> message.getSender() + ": " + message.getMessage())
-                .collect(Collectors.joining("\n"));
-
-        // 아이디어가 없으면 요약하지 않음
-        if (ideaMessages.isEmpty()) {
-            chatRoomMapper.updateProduct(roomId,"0");
+        // 2. 변경에 실패했다면 (0), 다른 스레드가 이미 처리 중이거나 완료했으므로 작업 중단
+        if (affectedRows == 0) {
+            log.info("요약 생성을 위한 잠금 획득 실패. 이미 다른 요청에 의해 처리 중이거나 완료됨. Room ID: {}", roomId);
             return;
         }
 
-        String summary = callOpenAiApi(ideaMessages);
+        // 3. 잠금 획득 성공. AI 요약 생성 로직 진행
+        ChatRoom chatRoom = chatRoomMapper.findById(roomId);
+        if (chatRoom == null) {
+            // 이 경우는 거의 없어야 하지만, 방어적으로 코딩
+            throw new EntityNotFoundException("채팅방을 찾을 수 없습니다: " + roomId);
+        }
 
-        ChatSummary chatSummary = new ChatSummary(roomId.toString(), summary);
-        ChatSummary savedSummary = chatSummaryRepository.save(chatSummary);
+        try {
+            String redisKey = "CHAT_ROOM:" + roomId;
+            List<Object> chatHistoryObjects = redisTemplate.opsForList().range(redisKey, 0, -1);
 
-        chatRoomMapper.updateProduct(roomId, savedSummary.getId());
+            List<ChatMessage> chatHistory = chatHistoryObjects.stream()
+                    .map(obj -> objectMapper.convertValue(obj, ChatMessage.class))
+                    .collect(Collectors.toList());
+
+            String ideaMessages = chatHistory.stream()
+                    .filter(message -> "idea".equalsIgnoreCase(message.getType()))
+                    .map(message -> message.getSender() + ": " + message.getMessage())
+                    .collect(Collectors.joining("\n"));
+
+            if (ideaMessages.isEmpty()) {
+                log.info("요약할 아이디어가 없어 COMPLETED로 처리합니다. Room ID: {}", roomId);
+                chatRoom.setProduct("0"); // 아이디어 없음을 표시
+                chatRoom.setSummaryStatus(SummaryStatus.COMPLETED);
+                chatRoomMapper.update(chatRoom);
+                return;
+            }
+
+            // AI API 호출
+            String summary = callOpenAiApi(ideaMessages);
+
+            // 결과 저장
+            ChatSummary chatSummary = new ChatSummary(roomId.toString(), summary);
+            ChatSummary savedSummary = chatSummaryRepository.save(chatSummary);
+
+            // 최종 상태 업데이트
+            chatRoom.setProduct(savedSummary.getId());
+            chatRoom.setSummaryStatus(SummaryStatus.COMPLETED);
+            chatRoomMapper.update(chatRoom);
+
+        } catch (Exception e) {
+            log.error("AI 요약 생성 중 오류 발생. 상태를 FAILED로 변경합니다. Room ID: {}", roomId, e);
+            // 에러 발생 시 상태를 FAILED로 변경
+            chatRoom.setSummaryStatus(SummaryStatus.FAILED);
+            chatRoomMapper.update(chatRoom);
+            // 필요에 따라 예외를 다시 던지거나 처리
+            throw e;
+        }
     }
 
     public ChatSummary getSummary(String summaryId) {
